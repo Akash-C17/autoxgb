@@ -155,6 +155,18 @@ package and the command stay `autoxgb`.
   origin, and `AUTOXGB_ALLOWED_HOSTS` to change the Host check. A wildcard origin is refused.
 
 ### Fixed
+- **Domain templates advertised settings that training never used** (#12). Templates no
+  longer declare hyperparameters or compliance checks: `scale_pos_weight` and the other
+  "recommended" values never reached XGBoost, and most checks reported a pass without
+  testing anything. `get_hyperparameters()` and `check_compliance()` now raise
+  `NotImplementedError`, and a custom template that sets `recommended_hyperparameters`
+  or `compliance_checks` raises `ValueError`. The column-name checks that did read the
+  data (protected attributes for credit scoring, direct identifiers for healthcare and
+  retail churn) are now `sensitive_columns` warnings in `validate_data`, which training
+  records in `template_validation`. `evaluation_metrics` lists only metrics training
+  reports (unknown names raise `ValueError`); `Workspace.train` copies them from the
+  holdout metrics into `template_metrics` in `meta.json`, and the model card shows them.
+  Template descriptions no longer claim regulatory or HIPAA compliance.
 - Multiplicative STL decomposition fits on the log scale and returns positive
   seasonal factors instead of additive components; non-positive data is rejected (#176).
 - `HolidayCalendar` raises `ValueError` naming the country for an unsupported country

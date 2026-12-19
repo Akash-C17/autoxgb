@@ -40,9 +40,7 @@ SHAP explanations and a model card.
 
 **Status: alpha (0.5.0, not yet on PyPI).** The validation core, CLI, Python
 and scikit-learn APIs, and MCP server are tested in CI (about 400 tests) and
-are what we would point a new user at. Other parts are rougher: the domain
-templates define settings that training does not use yet
-([#12](https://github.com/esploro-group/autoxgb/issues/12)), the Studio is a
+are what we would point a new user at. Other parts are rougher: the Studio is a
 single-user local tool with leftover endpoints
 ([#14](https://github.com/esploro-group/autoxgb/issues/14)), and walk-forward
 fold scores are tuning scores, so they are optimistic
@@ -232,7 +230,7 @@ ask "how was this validated, and why did it score this applicant that way?".
 | **Validation** | Random stratified holdout with inner-split tuning, or walk-forward (expanding window, `gap` embargo, per-fold refit) plus an out-of-time holdout |
 | **Explainability** | SHAP TreeExplainer: global mean \|SHAP\| and per-row breakdowns, summary and waterfall plots |
 | **Governance** | Markdown model cards, dataset diagnostics, bias-analysis helpers |
-| **Domain templates** | Finance (credit scoring, fraud), plus retail, manufacturing, healthcare and logistics presets |
+| **Domain templates** | Finance (credit scoring, fraud), plus retail, manufacturing, healthcare and logistics presets. A template checks for expected columns, flags sensitive ones (protected attributes, direct identifiers), adds domain features and names headline metrics; the fraud template also sets an alert budget. Templates do not set hyperparameters or certify compliance |
 | **Forecasting** | `autoxgb forecast`: lag, rolling, seasonal and holiday features for single-series forecasting |
 | **Interfaces** | CLI · Python API · scikit-learn estimators · MCP server · Studio web UI |
 | **Integrations** | MLflow pyfunc and metrics, ONNX export, Jupyter, OpenAI Agents SDK, LangChain |
