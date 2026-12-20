@@ -160,6 +160,11 @@ package and the command stay `autoxgb`.
   than `localhost`, `127.0.0.1` and `::1`, which blocks DNS rebinding. Use
   `autoxgb serve --cors-origin URL` (repeatable) or `AUTOXGB_CORS_ORIGINS` to allow another
   origin, and `AUTOXGB_ALLOWED_HOSTS` to change the Host check. A wildcard origin is refused.
+- Upgrade locked Python dependencies and Studio npm dependencies with known advisories
+  (Python: anyio, black, fastapi/starlette, filelock, fonttools, mako, pillow, pyarrow,
+  pydantic-settings, pygments, pytest, python-dotenv, python-multipart, requests, urllib3,
+  virtualenv; Studio: vue, axios, follow-redirects, form-data, nanoid, postcss,
+  source-map-js). Code is reformatted for black 26's stable style.
 
 ### Fixed
 - `TemporalForecaster.predict` raises `ValueError` when a model fitted with
