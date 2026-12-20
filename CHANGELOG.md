@@ -19,6 +19,11 @@ package and the command stay `autoxgb`.
   experiments as interrupted. Stop the old server before upgrading.
 
 ### Added
+- A governed model keeps its out-of-time holdout sealed outside its experiment:
+  `compare_models`, `autoxgb compare` and `autoxgb validate` refuse labelled rows from
+  the sealed window with `HOLDOUT_SEALED` and record a `holdout_evaluated` ledger entry
+  after the unseal; `predict`, `check_stability` and `explain_model` on those rows are
+  allowed and recorded as `holdout_scored`. Other models behave as before (#129)
 - A Lean model checks the arithmetic of row-based time-series splits; CI compares
   its folds against the Python splitter (#158).
 - Governed experiment ledgers record each Optuna trial's sampled parameters, objective
