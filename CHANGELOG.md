@@ -180,6 +180,7 @@ package and the command stay `autoxgb`.
   source-map-js). Code is reformatted for black 26's stable style.
 
 ### Fixed
+- `LLMNarrativeGenerator.generate_performance_summary()` raises `ValueError` for any `task_type` other than `"classification"` or `"regression"` instead of silently generating a regression summary (#431).
 - `LLMNarrativeGenerator` rounds percentages for accuracy, explained variance and feature drift without reporting near-perfect accuracy as perfect (#430).
 - `AutoTemporalFeatures` validates `seasonal_period` in `__init__()` (raising `ValueError` for booleans, non-integers, or values `< 1`) and checks `self.seasonal_period is not None` in `fit()` (#433).
 - `SuggestionsEngine._check_data_types()` and `_check_categorical_encoding()` now handle pandas `string` dtype columns alongside `object` columns (#429).
