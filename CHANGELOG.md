@@ -185,6 +185,7 @@ package and the command stay `autoxgb`.
   source-map-js). Code is reformatted for black 26's stable style.
 
 ### Fixed
+- PerformanceMonitor regression metrics no longer crash when actual or predicted values arrive as plain Python lists instead of NumPy arrays (#351).
 - `TemporalMetrics` raises `ValueError` for missing or infinite values in `y_true`, `y_pred`, `y_train` or interval bounds instead of returning `nan` or counting the row as outside the interval (#487).
 - Reject empty or path-like `model_name` values in `ModelRegistry`, so a registry can no longer be written outside `registry_dir` (#473).
 - Reject an unknown `status` in `NotificationService.send_retraining_notification` instead of reporting it as a failed retrain (#464).
