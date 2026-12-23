@@ -22,6 +22,8 @@ package and the command stay `autoxgb`.
 - Unused Studio chat endpoint `/api/chat` and WebSocket endpoint `/ws` (#14).
 
 ### Added
+- `autoxgb predict` scores a CSV or Parquet file and writes the id columns, predictions, class
+  probabilities and model hash. The MCP `predict` tool takes `id_columns` to return keyed records (#376).
 - Optional bearer-token authentication with `read`, `train` and `admin` scopes for the
   Studio API and the MCP HTTP transports (`--tokens-file`, `AUTOXGB_API_TOKENS_FILE`,
   `autoxgb hash-token`); off by default. Deleting, activating and downloading models
