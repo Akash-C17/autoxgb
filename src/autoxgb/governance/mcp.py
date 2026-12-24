@@ -109,6 +109,7 @@ def create_governed_server(workspace: Workspace | None = None) -> Any:
         name: str | None = None,
         entity_column: str | None = None,
         entity_disjoint: bool = False,
+        availability: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         """Declare an experiment on a CSV/Parquet file. With time_column, holdout_start (ISO
         date) is required: rows on or after it are sealed out-of-time rows that no fit or
@@ -118,7 +119,10 @@ def create_governed_server(workspace: Workspace | None = None) -> Any:
         overlap share uses distinct nonmissing holdout IDs as its denominator (undefined
         if none). Overlap warns unless entity_disjoint is true, which blocks fit. Entity
         IDs are excluded from features and used to purge overlapping entities in internal
-        development folds; development IDs must not be missing for training."""
+        development folds; development IDs must not be missing for training. availability
+        maps columns to how long after time_column their value is known, as ISO 8601
+        durations (P0D, P1M). Any lag above zero blocks the fit, whatever its gap;
+        features without an entry are warnings."""
         exp = GovernedExperiment.start(
             path,
             target,
@@ -128,6 +132,7 @@ def create_governed_server(workspace: Workspace | None = None) -> Any:
             entity_column=entity_column,
             entity_disjoint=entity_disjoint,
             id_columns=id_columns,
+            availability=availability,
             name=name,
             workspace=ws,
         )
@@ -164,7 +169,7 @@ def create_governed_server(workspace: Workspace | None = None) -> Any:
         drop_columns: list[str] | None = None,
         acknowledged: dict[str, str] | None = None,
         n_splits: int = 5,
-        gap: int = 0,
+        gap: int | str = 0,
         metric: str | None = None,
         template: str | None = None,
         calibration: str | None = None,
@@ -175,7 +180,7 @@ def create_governed_server(workspace: Workspace | None = None) -> Any:
         """Fit a model on development rows only (never the sealed holdout). Runs the leakage
         check first; blocking findings return error LEAKAGE_DETECTED. Resolve feature errors
         using drop_columns, or acknowledged as {column: reason} after you have checked them.
-        Strict entity overlap cannot be acknowledged or resolved by dropping the ID column;
+        gap is a row count or a duration such as "31D". Strict entity overlap cannot be acknowledged or resolved by dropping the ID column;
         use an entity-disjoint holdout in a new experiment. Every fit and trial is recorded.
         Returns development metrics and ledger counts, or FIT_FAILED with the reason and fit number if training fails. For binary classification,
         evaluation_only_columns stay out of training. The selected model's card shows metrics

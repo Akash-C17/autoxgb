@@ -35,7 +35,13 @@ from autoxgb.governance.holdout import (
     SealedHoldout,
     _parse_times,
 )
-from autoxgb.governance.leakage import LeakageError, LeakageFinding, LeakageReport, check_leakage
+from autoxgb.governance.leakage import (
+    LeakageError,
+    LeakageFinding,
+    LeakageReport,
+    check_leakage,
+    validate_availability,
+)
 from autoxgb.governance.ledger import ExperimentLedger, data_fingerprint
 from autoxgb.training.trainer import AutoXGBTrainer, split_evaluation_columns
 from autoxgb.workspace import Workspace, WorkspaceError, _jsonable, _nothing_to_record
@@ -144,6 +150,7 @@ class GovernedExperiment:
         entity_column: str | None = None,
         entity_disjoint: bool = False,
         id_columns: list[str] | None = None,
+        availability: dict[str, str] | None = None,
         name: str | None = None,
         workspace: Workspace | None = None,
     ) -> GovernedExperiment:
@@ -158,13 +165,35 @@ class GovernedExperiment:
         blocking finding. The ID is excluded from model features and is used by
         Workspace.train to purge overlapping entities in internal development folds;
         development IDs must not be missing for training.
+
+        ``availability`` maps columns to how long after ``time_column`` their value is
+        known, as ISO 8601 durations such as ``P0D`` or ``P1M``. Fits then fail on a
+        column with any lag above zero, and warn about undeclared ones.
         """
         ws = workspace or Workspace()
         try:
             df = ws.load_data(data_path)
         except WorkspaceError as exc:
             raise GovernanceError(str(exc), code="DATA_NOT_FOUND") from exc
-        for column in [target, time_column, entity_column, *(id_columns or [])]:
+        if availability is not None:
+            validate_availability(availability)
+            if time_column is None:
+                raise GovernanceError(
+                    "availability needs a time_column to measure from",
+                    code="TIME_COLUMN_REQUIRED",
+                )
+            if {target, time_column} & set(availability):
+                raise GovernanceError(
+                    "availability is for features, not the target or time column",
+                    code="INVALID_ARGUMENT",
+                )
+        for column in [
+            target,
+            time_column,
+            entity_column,
+            *(id_columns or []),
+            *(availability or {}),
+        ]:
             if column is not None and column not in df.columns:
                 raise GovernanceError(
                     f"Column {column!r} not found",
@@ -243,6 +272,7 @@ class GovernedExperiment:
                 "time_column": time_column,
                 "entity_column": entity_column,
                 "id_columns": list(id_columns or []),
+                "availability": availability,
                 "development_rows": int(len(development)),
                 "holdout": holdout_spec,
             }
@@ -256,6 +286,7 @@ class GovernedExperiment:
             target=target,
             time_column=time_column,
             id_columns=spec["id_columns"],
+            availability=availability,
             holdout=holdout_spec,
         )
         return exp
@@ -328,7 +359,11 @@ class GovernedExperiment:
             raise GovernanceError(str(exc), code="INVALID_ARGUMENT") from exc
 
         report = check_leakage(
-            frame, target, time_column=time_column, id_columns=[entity] if entity else []
+            frame,
+            target,
+            time_column=time_column,
+            id_columns=[entity] if entity else [],
+            availability=self.spec.get("availability"),
         )
         overlap = (self.spec.get("holdout") or {}).get("entity_overlap")
         if overlap is not None:
@@ -759,6 +794,7 @@ class GovernedExperiment:
             "name": self.spec["name"],
             "target": self.spec["target"],
             "time_column": self.spec["time_column"],
+            "availability": self.spec.get("availability"),
             "data": self.spec["data"],
             "development_rows": self.spec["development_rows"],
             "counts": self._counts(),
@@ -898,6 +934,8 @@ def _governance_block(exp: GovernedExperiment, model_id: str, report: dict[str, 
         "acknowledged_findings": fit.get("acknowledged") or {},
         "leakage_findings_at_fit": last["findings"] if last else None,
         "evaluation_only_columns": fit["params"].get("evaluation_only_columns") or [],
+        "time_column": report["time_column"],
+        "availability": report["availability"],
         "holdout": holdout,
         "notes": report["notes"],
     }
@@ -927,6 +965,9 @@ def _governance_markdown(g: dict[str, Any]) -> str:
         lines.append(f"- Columns dropped: {', '.join(f'`{c}`' for c in g['dropped_columns'])}")
     for column, reason in g["acknowledged_findings"].items():
         lines.append(f"- Leakage finding on `{column}` acknowledged: {reason}")
+    if g["availability"] is not None:
+        declared = ", ".join(f"`{c}` {lag}" for c, lag in g["availability"].items()) or "none"
+        lines.append(f"- Declared availability after `{g['time_column']}`: {declared}")
     findings = g["leakage_findings_at_fit"] or []
     if findings:
         listed = ", ".join(f"{f['code']} on `{f['column']}` ({f['severity']})" for f in findings)
