@@ -197,6 +197,7 @@ package and the command stay `autoxgb`.
   source-map-js). Code is reformatted for black 26's stable style.
 
 ### Fixed
+- `ConversationalAssistant` reads "30 days" and "50 trials" from anywhere in a message, instead of matching numbers against the wrong word (#503).
 - Pipeline step serialisation preserves falsy outputs such as `0` and handles
   DataFrame outputs without evaluating their truth value (#557).
 - `ConversationalAssistant(context_window=0)` no longer keeps the whole conversation
