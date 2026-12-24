@@ -197,6 +197,8 @@ package and the command stay `autoxgb`.
   source-map-js). Code is reformatted for black 26's stable style.
 
 ### Fixed
+- Pipeline step serialisation preserves falsy outputs such as `0` and handles
+  DataFrame outputs without evaluating their truth value (#557).
 - `ConversationalAssistant(context_window=0)` no longer keeps the whole conversation
   history: a zero window now keeps no history, and a negative or non-integer
   `context_window` is rejected with a clear `ValueError` (#558).
