@@ -174,6 +174,20 @@ def test_template_report_generation():
     assert "Alert Budget" in FraudDetectionTemplate().generate_report()
 
 
+def test_template_report_alert_budget_preserves_fractional_percent():
+    """Fractional alert budgets (e.g. 0.5%, 2.5%) must not round to whole percents."""
+
+    class _HalfPercentTemplate(FinanceTemplate):
+        alert_budget = 0.005
+
+    class _TwoAndHalfPercentTemplate(FinanceTemplate):
+        alert_budget = 0.025
+
+    assert "0.5% of training rows" in _HalfPercentTemplate().generate_report()
+    assert "2.5% of training rows" in _TwoAndHalfPercentTemplate().generate_report()
+    assert "2% of training rows" in FraudDetectionTemplate().generate_report()
+
+
 def test_save_report_creates_missing_parent_dirs(tmp_path):
     """Test saving template report creates missing parent directories."""
     template = FinanceTemplate()
