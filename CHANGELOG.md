@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 First public release. The PyPI distribution is `autoxgboost`; the import
 package and the command stay `autoxgb`.
 
+### Changed
+- `TemporalMetrics.mape` and `PerformanceMonitor` MAPE values are now fractions (0.1 = 10%), not percentages. Divide saved percentage-based thresholds such as `mape > 20` by 100 when upgrading.
+
 ### Migrations
 <!-- For each schema change list the version transition, affected data and upgrade notes. -->
 - Studio schema 0 → 1 converts managed dataset and model paths to paths relative
@@ -201,6 +204,7 @@ package and the command stay `autoxgb`.
   source-map-js). Code is reformatted for black 26's stable style.
 
 ### Fixed
+- Standardise MAPE values as fractions across evaluation, monitoring and temporal metrics; convert to percentages only in reports and narratives (#573).
 - Drift summaries and reports display non-string column labels, including missing features (#568).
 - Pipeline steps no longer report metrics from an earlier evaluation (#556).
 - Model registry metadata now uses the same NumPy scalar conversion as metrics for top-level values (#570).
