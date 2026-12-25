@@ -97,3 +97,18 @@ def test_numpy_metadata_survives_registry_reload(tmp_path):
     assert saved["n_rows"] == 100
     assert saved["auc_floor"] == pytest.approx(0.7)
     assert saved["label"] == "baseline"
+
+
+def test_compare_models_pct_change_preserves_sign_with_negative_baseline(tmp_path):
+    model_file = tmp_path / "model.pkl"
+    model_file.write_bytes(b"model")
+    registry = ModelRegistry(tmp_path / "registry", "credit")
+
+    v1 = registry.register_model(model_file, metrics={"r2": -0.5, "pnl": 0.5})
+    v2 = registry.register_model(model_file, metrics={"r2": 0.1, "pnl": -0.1})
+
+    comp = registry.compare_models(v1, v2)["metrics_comparison"]
+    assert comp["r2"]["diff"] == pytest.approx(0.6)
+    assert comp["r2"]["pct_change"] == pytest.approx(120.0)
+    assert comp["pnl"]["diff"] == pytest.approx(-0.6)
+    assert comp["pnl"]["pct_change"] == pytest.approx(-120.0)
