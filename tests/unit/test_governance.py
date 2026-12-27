@@ -1062,3 +1062,12 @@ def test_ledger_append_rejects_reserved_fields(tmp_path: Path, reserved_key: str
         ledger.append("trial", **{reserved_key: "override"})
     assert ledger.verify() == []
     assert len(ledger.entries()) == 1
+
+
+def test_ledger_append_accepts_event_as_keyword_argument(tmp_path: Path):
+    ledger = ExperimentLedger(tmp_path / "ledger.jsonl")
+    entry = ledger.append(event="fit", model_id="m1")
+    assert entry["event"] == "fit"
+    assert entry["model_id"] == "m1"
+    assert ledger.verify() == []
+    assert len(ledger.entries("fit")) == 1
