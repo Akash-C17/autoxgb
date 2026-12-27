@@ -1051,7 +1051,6 @@ def test_late_evaluation_only_column_does_not_block_a_fit(tmp_path: Path):
     assert ("available_after_decision", "warning", "region") in _availability_findings(report)
 
 
-
 @pytest.mark.parametrize(
     "reserved_key",
     ["format", "seq", "event", "recorded_at", "prev_sha256", "entry_sha256"],
